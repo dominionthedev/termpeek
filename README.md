@@ -52,3 +52,7 @@ go build -o ~/.local/bin/termpeek .
 - **VHS** renders a pre-written script to a video; you can't look at the screen
   and decide what to do next.
 - **`tmux capture-pane`** gives text, but no pixels, and can't click.
+
+## License
+
+MIT
