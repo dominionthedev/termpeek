@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Pinned to match the wezterm package below.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false # no dependencies to cache
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+
+      - name: Vet
+        run: go vet ./...
+
+      # The last stable wezterm release is from early 2024 and has no
+      # package for this Ubuntu, so use the nightly.
+      - name: Install wezterm and X tools
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wezterm.deb" \
+            https://github.com/wezterm/wezterm/releases/download/nightly/wezterm-nightly.Ubuntu24.04.deb
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xdotool imagemagick libegl1 "$RUNNER_TEMP/wezterm.deb"
+
+      - name: Test
+        run: go test -v ./...

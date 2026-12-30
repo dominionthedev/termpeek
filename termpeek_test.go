@@ -9,10 +9,14 @@ import (
 	"time"
 )
 
-// Drives a real terminal end to end; skipped where one can't run.
+// Drives a real terminal end to end; skipped where one can't run, except
+// in CI, where a skip would hide a broken install behind a green check.
 func TestSession(t *testing.T) {
 	for _, bin := range []string{"Xvfb", "wezterm-gui", "xdotool", "import"} {
 		if _, err := exec.LookPath(bin); err != nil {
+			if os.Getenv("CI") != "" {
+				t.Fatal("needs", bin)
+			}
 			t.Skip("needs", bin)
 		}
 	}
